@@ -52,7 +52,7 @@ set local role authenticated;
 -- Deterministic fixtures used by the seed.
 -- School A: ...0001 (Colegio Demo), School B: ...0002.
 -- Monitor A (Ana Serra, monitors.id ...021, auth user ...0121) belongs to
--- school A. Admin A is ...0113, Admin B is ...0115, and a padre from
+-- school A. Admin A is ...0113, Admin B is ...0115, and a parent from
 -- school A is ...0101.
 
 select set_config(
@@ -399,13 +399,13 @@ select throws_ok(
     '00000000-0000-4000-8000-000000000201'::uuid,
     '00000000-0000-4000-8000-000000000611'::uuid,
     'nada'::public.meal_status,
-    'padre must fail', current_date, now(),
+    'parent must fail', current_date, now(),
     '00000000-0000-4000-8000-000000000021'::uuid,
-    'Padre RPC incident'
+    'Parent RPC incident'
   )$$,
   '42501',
   null,
-  'a padre cannot record incidents through the RPC'
+  'a parent cannot record incidents through the RPC'
 );
 set local role anon;
 select set_config('request.jwt.claims', '{}', true);
@@ -905,7 +905,7 @@ select throws_ok(
 );
 select throws_ok(
   $$update public.users
-       set role = 'padre'
+       set role = 'parent'
      where id = '00000000-0000-4000-8000-000000000113'::uuid$$,
   '42501',
   null,
@@ -1180,7 +1180,7 @@ select ok(
           join (values
             ('00000000-0000-4000-8000-000000000113'::uuid, 'admin'),
             ('00000000-0000-4000-8000-000000000121'::uuid, 'monitor'),
-            ('00000000-0000-4000-8000-000000000101'::uuid, 'padre')
+            ('00000000-0000-4000-8000-000000000101'::uuid, 'parent')
           ) expected(id, role) on expected.id = u.id
          where u.role::text = expected.role
            and u.school_id = '00000000-0000-4000-8000-000000000001'::uuid

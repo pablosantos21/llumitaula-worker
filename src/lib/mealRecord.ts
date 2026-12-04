@@ -98,7 +98,7 @@ export function mealStatusVisual(status: MealStatus): MealStatusVisual {
   return MEAL_STATUS_VISUAL[status] ?? MEAL_STATUS_VISUAL.todo;
 }
 
-export type MealEditRole = "admin" | "monitor" | "padre" | null;
+export type MealEditRole = "admin" | "monitor" | "parent" | null;
 
 /**
  * Ventana de edición (#35): mismo día cualquier monitor|admin del centro

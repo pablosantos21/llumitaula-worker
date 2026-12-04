@@ -53,7 +53,7 @@ test("mismo día monitor y admin editan; días pasados solo admin", () => {
   assert.equal(canEditMealForDate("monitor", "2026-10-06", today), false);
   assert.equal(canEditMealForDate("admin", "2026-10-06", today), true);
 
-  assert.equal(canEditMealForDate("padre", today, today), false);
+  assert.equal(canEditMealForDate("parent", today, today), false);
   assert.equal(canEditMealForDate(null, today, today), false);
 });
 

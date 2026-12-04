@@ -144,6 +144,6 @@ test("confirmation metadata reports who confirmed and when", () => {
 test("only monitors and admins of the centre can confirm", () => {
   assert.equal(canConfirmAttendance("monitor"), true);
   assert.equal(canConfirmAttendance("admin"), true);
-  assert.equal(canConfirmAttendance("padre"), false);
+  assert.equal(canConfirmAttendance("parent"), false);
   assert.equal(canConfirmAttendance(null), false);
 });

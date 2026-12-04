@@ -425,7 +425,7 @@ test("el tenant y rol existentes de alérgenos se conservan", async () => {
   );
   assert.match(
     combined,
-    /create policy allergens_select_tenant[\s\S]*?current_user_role\(\) = 'padre'/,
+    /create policy allergens_select_tenant[\s\S]*?current_user_role\(\) = 'parent'/,
   );
   assert.match(
     combined,

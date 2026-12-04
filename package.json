@@ -35,6 +35,8 @@
     "test:daily-summary": "node --test tests/daily-summary.test.mjs",
     "test:security": "node --test tests/security-audit-57.test.mjs",
     "test:public-data": "node scripts/check-public-build.mjs",
+    "check:migration-drift": "node scripts/check-migration-drift.mjs --local-only",
+    "test:migration-drift": "node --test tests/migration-drift.test.mjs",
     "format": "prettier . --write",
     "format:check": "prettier . --check"
   },

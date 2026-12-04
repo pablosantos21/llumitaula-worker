@@ -94,9 +94,9 @@ monitor.104@llumitaula.local, monitor.105@llumitaula.local
 Estas credenciales son exclusivamente locales y de desarrollo: no son
 contraseñas productivas y no deben reutilizarse fuera del entorno local.
 
-Los perfiles usan los roles `admin`, `monitor` y `padre`. `admin` gestiona los
+Los perfiles usan los roles `admin`, `monitor` y `parent`. `admin` gestiona los
 datos de su colegio; `monitor` registra comidas e incidencias de los alumnos de
-sus colegios; `padre` consulta la información de sus hijos.
+sus colegios; `parent` consulta la información de sus hijos.
 
 Comprueba las políticas RLS con la instancia local:
 

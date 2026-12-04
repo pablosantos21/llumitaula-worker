@@ -86,14 +86,14 @@ export function filterIncidentsForFamily<T extends AudienceFields>(
   return incidents.filter((incident) => incidentTargetsFamily(incident));
 }
 
-export type IncidentViewerRole = "monitor" | "admin" | "padre";
+export type IncidentViewerRole = "monitor" | "admin" | "parent";
 
 export function visibleIncidentsForRole<T extends ChildScoped>(
   incidents: readonly T[],
   role: IncidentViewerRole,
   parentChildIds: readonly string[],
 ): T[] {
-  if (role === "padre") {
+  if (role === "parent") {
     const allowed = new Set(parentChildIds);
     return incidents.filter(
       (incident) =>
