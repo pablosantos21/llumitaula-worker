@@ -30,8 +30,14 @@ import {
 import type { Database } from "../types/database";
 import FeedbackToast from "../components/FeedbackToast";
 
-type Child = Database["public"]["Tables"]["children"]["Row"];
-type SchoolClass = Database["public"]["Tables"]["classes"]["Row"];
+type Child = Pick<
+  Database["public"]["Tables"]["children"]["Row"],
+  "id" | "first_name" | "last_name" | "class_id" | "created_at"
+>;
+type SchoolClass = Pick<
+  Database["public"]["Tables"]["classes"]["Row"],
+  "id" | "name" | "school_id"
+>;
 type Incident = Database["public"]["Tables"]["incidents"]["Row"];
 
 const AUDIENCE_LABELS: Record<IncidentAudience, string> = {
@@ -132,7 +138,7 @@ export default function IncidentsPage() {
       const effectiveRole: IncidentViewerRole =
         (userResult.data?.role as IncidentViewerRole | undefined) ?? "monitor";
 
-      if (effectiveRole === "padre") {
+      if (effectiveRole === "parent") {
         const linksResult = await supabase
           .from("parents_children")
           .select("child_id")
@@ -176,7 +182,7 @@ export default function IncidentsPage() {
         }
         const familyOnly = visibleIncidentsForRole(
           (incidentsResult.data ?? []) as Incident[],
-          "padre",
+          "parent",
           ownedIds,
         );
         setChildren(childrenResult.data ?? []);
@@ -241,17 +247,17 @@ export default function IncidentsPage() {
           const row = (payload.new ?? null) as Incident | null;
           if (!row || !row.id) return;
           if (row.date !== todayStr) return;
-          if (userRole === "padre") {
+          if (userRole === "parent") {
             if (!parentChildIds.includes(row.child_id ?? "")) return;
             if (!incidentTargetsFamily(row)) return;
           }
           setIncidents((current) => {
             const exists = current.some((incident) => incident.id === row.id);
             if (!exists) {
-              if (userRole === "padre") {
+              if (userRole === "parent") {
                 const merged = visibleIncidentsForRole(
                   [...current, row],
-                  "padre",
+                  "parent",
                   parentChildIds,
                 );
                 return merged;
@@ -489,7 +495,7 @@ export default function IncidentsPage() {
       </section>
     );
 
-  const isFamily = userRole === "padre";
+  const isFamily = userRole === "parent";
   const canNotify = userRole === "monitor" && monitorId != null;
 
   if (isFamily) {
@@ -498,7 +504,7 @@ export default function IncidentsPage() {
     );
     const familyIncidents = visibleIncidentsForRole(
       incidents,
-      "padre",
+      "parent",
       parentChildIds,
     );
     const familyByChild = groupIncidentsByChild(familyIncidents);

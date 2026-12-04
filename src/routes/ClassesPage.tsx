@@ -49,8 +49,14 @@ import type { Database } from "../types/database";
 import FeedbackToast from "../components/FeedbackToast";
 import StudentCard from "../components/StudentCard";
 
-type Child = Database["public"]["Tables"]["children"]["Row"];
-type SchoolClass = Database["public"]["Tables"]["classes"]["Row"];
+type Child = Pick<
+  Database["public"]["Tables"]["children"]["Row"],
+  "id" | "first_name" | "last_name" | "class_id" | "created_at"
+>;
+type SchoolClass = Pick<
+  Database["public"]["Tables"]["classes"]["Row"],
+  "id" | "name" | "school_id"
+>;
 type MealRecord = Database["public"]["Tables"]["meal_records"]["Row"];
 type MealType = Database["public"]["Tables"]["meal_types"]["Row"];
 type Incident = Database["public"]["Tables"]["incidents"]["Row"];

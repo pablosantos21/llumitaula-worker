@@ -15,8 +15,14 @@ import { incidentCategoryLabel } from "../lib/incidentCategories";
 import { incidentAudienceLabelFromIndicators } from "../lib/incidentReadStatus";
 import type { Database } from "../types/database";
 
-type Child = Database["public"]["Tables"]["children"]["Row"];
-type SchoolClass = Database["public"]["Tables"]["classes"]["Row"];
+type Child = Pick<
+  Database["public"]["Tables"]["children"]["Row"],
+  "id" | "first_name" | "last_name" | "class_id" | "created_at"
+>;
+type SchoolClass = Pick<
+  Database["public"]["Tables"]["classes"]["Row"],
+  "id" | "name" | "school_id"
+>;
 type Incident = Database["public"]["Tables"]["incidents"]["Row"];
 type Allergen = Database["public"]["Tables"]["allergens"]["Row"];
 type ChildAllergen = Database["public"]["Tables"]["child_allergens"]["Row"];

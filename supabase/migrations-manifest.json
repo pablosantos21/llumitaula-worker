@@ -1,0 +1,106 @@
+{
+  "projectRef": "hjrxyobgukrwrcaslhok",
+  "mode": "multi-repo",
+  "canonicalFamilyRole": "parent",
+  "staticGuardAfterVersion": "20261204000003",
+  "supersededLocal": [
+    {
+      "file": "20260824130000_device_setup.sql",
+      "supersededBy": [
+        "20260916000000_device_claims.sql",
+        "20260916000002_claim_device_identifier_in_use.sql"
+      ],
+      "reason": "Reemplazada por el modelo por dispositivo (`devices` + `device_claims` + `claim_device`)."
+    },
+    {
+      "file": "20260917000000_purge_worker_supervisor_roles.sql",
+      "supersededBy": [
+        "20261204000003_purge_worker_supervisor_and_unify_parent_enum.sql"
+      ],
+      "reason": "La versión original usaba `'padre'`, `public.current_school_id()` y `users.school_id`, eliminados en producción."
+    },
+    {
+      "file": "20260917000001_fix_menus_schools_policy_recursion.sql",
+      "supersededBy": [
+        "20261204000001_menus_schools_binding_conflicts_no_current_school.sql"
+      ],
+      "reason": "La versión original llamaba a `public.current_school_id()`, eliminada en producción."
+    }
+  ],
+  "divergentLocal": [
+    {
+      "file": "20260824090000_fase_2_auth_security.sql",
+      "reason": "Producción aplicó una versión previa y evolucionó mediante `eliminate_current_school_id_simplified` y migraciones posteriores."
+    },
+    {
+      "file": "20260824200000_monitor_auth.sql",
+      "reason": "`claim_device_setup` fue reemplazada en producción por `reconcile_claim_device_model`, `add_get_device_claims_rpc` y `fix_device_rpcs_for_deployed_schema`."
+    },
+    {
+      "file": "20260826000002_monitor_read_access.sql",
+      "reason": "Producción conservó una condición sobre `monitors.id` en `recorded_by`; reconciliada hacia delante en `20261204000002_reconcile_meal_records_recorded_by_select.sql`."
+    }
+  ],
+  "remoteExternalAllowlist": [
+    {
+      "name": "create_family_requests",
+      "source": "llumitaula-admin / remoto",
+      "notes": "Tabla y políticas de solicitudes familiares."
+    },
+    {
+      "name": "daily_attendance",
+      "source": "llumitaula-admin / remoto",
+      "notes": "Tabla y políticas de pase de lista diario."
+    },
+    {
+      "name": "family_meal_records_capability_gate",
+      "source": "llumitaula-admin / remoto",
+      "notes": "Gate `private.family_meal_records_enabled_for_child(uuid)`."
+    },
+    {
+      "name": "save_menu_with_schools",
+      "source": "llumitaula-admin / remoto",
+      "notes": "RPC transaccional de guardado de menús por colegio."
+    },
+    {
+      "name": "classes_select_parent_policy",
+      "source": "llumitaula-admin / remoto",
+      "notes": "Política SELECT para `parent` en `public.classes`."
+    },
+    {
+      "name": "fix_menus_schools_insert_recursion",
+      "source": "llumitaula-admin / remoto",
+      "notes": "Mitigación remota de recursión en `menus_schools_admin_insert`; reemplazada por `20261204000001`."
+    },
+    {
+      "name": "reconcile_claim_device_model",
+      "source": "llumitaula-admin / remoto",
+      "notes": "Ajustes del modelo `claim_device` en producción."
+    },
+    {
+      "name": "add_get_device_claims_rpc",
+      "source": "llumitaula-admin / remoto",
+      "notes": "RPC `get_device_claims` para consulta administrativa."
+    },
+    {
+      "name": "fix_device_rpcs_for_deployed_schema",
+      "source": "llumitaula-admin / remoto",
+      "notes": "Adaptación de las RPCs de dispositivo al esquema desplegado."
+    },
+    {
+      "name": "eliminate_current_school_id_simplified",
+      "source": "llumitaula-admin / remoto",
+      "notes": "Eliminación de `public.users.school_id` y `public.current_school_id()`."
+    },
+    {
+      "version": "20260824170921",
+      "source": "remoto",
+      "notes": "Paso 1 del renombrado remoto `'padre'` -> `'parent'` (documentado en `20261012000000`)."
+    },
+    {
+      "version": "20260824171012",
+      "source": "remoto",
+      "notes": "Paso 2 del renombrado remoto `'padre'` -> `'parent'` (documentado en `20261012000000`)."
+    }
+  ]
+}

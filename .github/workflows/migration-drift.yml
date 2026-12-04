@@ -1,0 +1,44 @@
+name: Migration Drift Check
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    paths:
+      - "supabase/**"
+      - "scripts/check-migration-drift.mjs"
+      - "tests/migration-drift.test.mjs"
+      - ".github/workflows/migration-drift.yml"
+  workflow_dispatch:
+
+jobs:
+  migration-drift:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "pnpm"
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Validate local migrations and manifest
+        run: pnpm run check:migration-drift
+
+      - name: Run migration drift tests
+        run: pnpm run test:migration-drift
+
+      - name: Compare against Supabase production schema_migrations
+        if: ${{ secrets.SUPABASE_ACCESS_TOKEN != '' }}
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: node scripts/check-migration-drift.mjs

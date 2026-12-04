@@ -377,7 +377,7 @@ test("la visibilidad por rol filtra familia a sus hijos con audiencia familia", 
     },
   ];
   assert.deepEqual(
-    visibleIncidentsForRole(rows, "padre", ["n1"]).map((r) => r.id),
+    visibleIncidentsForRole(rows, "parent", ["n1"]).map((r) => r.id),
     ["b"],
   );
   assert.deepEqual(
@@ -405,6 +405,27 @@ test("la familia marca visto sin respuesta obligatoria (RLS update propio)", asy
   assert.match(combined, /incidents_parent_update/);
   assert.match(combined, /family_seen/);
   assert.match(combined, /family_responded_at/);
+});
+
+test("la migración de unificación de incidencias usa 'parent' y no 'padre'", async () => {
+  const migrations = await migrationSources();
+  const unify = migrations.find((m) =>
+    m.file.endsWith("20261204000000_unify_parent_role_incidents.sql"),
+  );
+  assert.ok(unify, "expected 20261204000000_unify_parent_role_incidents.sql");
+  assert.match(
+    unify.sql,
+    /create policy incidents_select_parent[\s\S]*?'parent'/,
+  );
+  assert.match(
+    unify.sql,
+    /create policy incidents_parent_update[\s\S]*?'parent'/,
+  );
+  assert.match(
+    unify.sql,
+    /create or replace function public\.enforce_incident_family_ack[\s\S]*?'parent'/,
+  );
+  assert.doesNotMatch(unify.sql, /'padre'/);
 });
 
 test("la página nueva muestra por alumno historial del día con audiencia y estado", async () => {

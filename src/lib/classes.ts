@@ -1,7 +1,13 @@
 import type { Database } from "../types/database";
 
-type SchoolClass = Database["public"]["Tables"]["classes"]["Row"];
-type Child = Database["public"]["Tables"]["children"]["Row"];
+type SchoolClass = Pick<
+  Database["public"]["Tables"]["classes"]["Row"],
+  "id" | "name"
+>;
+type Child = Pick<
+  Database["public"]["Tables"]["children"]["Row"],
+  "id" | "class_id"
+>;
 
 export interface ClassListItem {
   id: string;
@@ -30,13 +36,16 @@ export function buildClassList(
     }));
 }
 
-export function childrenInClass(children: Child[], classId: string): Child[] {
+export function childrenInClass<T extends Child>(
+  children: T[],
+  classId: string,
+): T[] {
   return children.filter((child) => child.class_id === classId);
 }
 
-export function classById(
-  classes: SchoolClass[],
+export function classById<T extends Pick<SchoolClass, "id">>(
+  classes: T[],
   classId: string,
-): SchoolClass | null {
+): T | null {
   return classes.find((classItem) => classItem.id === classId) ?? null;
 }

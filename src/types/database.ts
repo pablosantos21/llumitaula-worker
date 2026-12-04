@@ -7,6 +7,11 @@ export type Json =
   | Json[]
 
 export type Database = {
+  // Allows to automatically instantiate createClient with right options
+  // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
+  __InternalSupabase: {
+    PostgrestVersion: "14.18"
+  }
   graphql_public: {
     Tables: {
       [_ in never]: never
@@ -39,6 +44,7 @@ export type Database = {
           id: string
           name: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           name: string
@@ -49,11 +55,28 @@ export type Database = {
         }
         Relationships: []
       }
+      capability_catalog: {
+        Row: {
+          capability: string
+          default_enabled: boolean
+        }
+        ComputedFields: never
+        Insert: {
+          capability: string
+          default_enabled?: boolean
+        }
+        Update: {
+          capability?: string
+          default_enabled?: boolean
+        }
+        Relationships: []
+      }
       child_allergens: {
         Row: {
           allergen_id: string
           child_id: string
         }
+        ComputedFields: never
         Insert: {
           allergen_id: string
           child_id: string
@@ -79,60 +102,13 @@ export type Database = {
           },
         ]
       }
-      capability_catalog: {
-        Row: {
-          capability: string
-          default_enabled: boolean
-        }
-        Insert: {
-          capability: string
-          default_enabled?: boolean
-        }
-        Update: {
-          capability?: string
-          default_enabled?: boolean
-        }
-        Relationships: []
-      }
-      class_capability_overrides: {
-        Row: {
-          capability: string
-          class_id: string
-          enabled: boolean
-        }
-        Insert: {
-          capability: string
-          class_id: string
-          enabled: boolean
-        }
-        Update: {
-          capability?: string
-          class_id?: string
-          enabled?: boolean
-        }
-        Relationships: [
-          {
-            foreignKeyName: "class_capability_overrides_capability_fkey"
-            columns: ["capability"]
-            isOneToOne: false
-            referencedRelation: "capability_catalog"
-            referencedColumns: ["capability"]
-          },
-          {
-            foreignKeyName: "class_capability_overrides_class_id_fkey"
-            columns: ["class_id"]
-            isOneToOne: false
-            referencedRelation: "classes"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
       child_lunch_days: {
         Row: {
           child_id: string
           school_id: string
           weekdays: number[]
         }
+        ComputedFields: never
         Insert: {
           child_id: string
           school_id: string
@@ -166,13 +142,16 @@ export type Database = {
           created_at: string | null
           first_name: string
           id: string
+          is_active: boolean
           last_name: string
         }
+        ComputedFields: never
         Insert: {
           class_id?: string | null
           created_at?: string | null
           first_name: string
           id?: string
+          is_active?: boolean
           last_name: string
         }
         Update: {
@@ -180,6 +159,7 @@ export type Database = {
           created_at?: string | null
           first_name?: string
           id?: string
+          is_active?: boolean
           last_name?: string
         }
         Relationships: [
@@ -190,21 +170,73 @@ export type Database = {
             referencedRelation: "classes"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "children_class_id_fkey"
+            columns: ["class_id"]
+            isOneToOne: false
+            referencedRelation: "meal_history"
+            referencedColumns: ["class_id"]
+          },
+        ]
+      }
+      class_capability_overrides: {
+        Row: {
+          capability: string
+          class_id: string
+          enabled: boolean
+        }
+        ComputedFields: never
+        Insert: {
+          capability: string
+          class_id: string
+          enabled: boolean
+        }
+        Update: {
+          capability?: string
+          class_id?: string
+          enabled?: boolean
+        }
+        Relationships: [
+          {
+            foreignKeyName: "class_capability_overrides_capability_fkey"
+            columns: ["capability"]
+            isOneToOne: false
+            referencedRelation: "capability_catalog"
+            referencedColumns: ["capability"]
+          },
+          {
+            foreignKeyName: "class_capability_overrides_class_id_fkey"
+            columns: ["class_id"]
+            isOneToOne: false
+            referencedRelation: "classes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "class_capability_overrides_class_id_fkey"
+            columns: ["class_id"]
+            isOneToOne: false
+            referencedRelation: "meal_history"
+            referencedColumns: ["class_id"]
+          },
         ]
       }
       classes: {
         Row: {
           id: string
+          is_active: boolean
           name: string
           school_id: string | null
         }
+        ComputedFields: never
         Insert: {
           id?: string
+          is_active?: boolean
           name: string
           school_id?: string | null
         }
         Update: {
           id?: string
+          is_active?: boolean
           name?: string
           school_id?: string | null
         }
@@ -228,6 +260,7 @@ export type Database = {
           present: boolean
           school_id: string
         }
+        ComputedFields: never
         Insert: {
           attendance_date: string
           child_id: string
@@ -262,6 +295,13 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "daily_attendance_class_id_fkey"
+            columns: ["class_id"]
+            isOneToOne: false
+            referencedRelation: "meal_history"
+            referencedColumns: ["class_id"]
+          },
+          {
             foreignKeyName: "daily_attendance_confirmed_by_fkey"
             columns: ["confirmed_by"]
             isOneToOne: false
@@ -284,6 +324,7 @@ export type Database = {
           device_identifier: string
           id: string
         }
+        ComputedFields: never
         Insert: {
           claimed_at?: string
           device_id: string
@@ -313,6 +354,7 @@ export type Database = {
           last_attempt_at: string
           window_started_at: string
         }
+        ComputedFields: never
         Insert: {
           attempt_count?: number
           device_identifier: string
@@ -334,6 +376,7 @@ export type Database = {
           last_attempt_at: string
           window_started_at: string
         }
+        ComputedFields: never
         Insert: {
           attempt_count?: number
           id?: boolean
@@ -359,8 +402,10 @@ export type Database = {
           last_seen_at: string | null
           name: string
           revoked: boolean
+          revoked_at: string | null
           school_id: string
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           config_code_expires_at?: string | null
@@ -371,6 +416,7 @@ export type Database = {
           last_seen_at?: string | null
           name: string
           revoked?: boolean
+          revoked_at?: string | null
           school_id: string
         }
         Update: {
@@ -383,6 +429,7 @@ export type Database = {
           last_seen_at?: string | null
           name?: string
           revoked?: boolean
+          revoked_at?: string | null
           school_id?: string
         }
         Relationships: [
@@ -391,6 +438,61 @@ export type Database = {
             columns: ["school_id"]
             isOneToOne: false
             referencedRelation: "schools"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      family_requests: {
+        Row: {
+          child_id: string
+          contact_detail: string | null
+          contact_method: Database["public"]["Enums"]["contact_method"] | null
+          created_at: string
+          date: string
+          id: string
+          message: string
+          parent_id: string
+          payload: NonNullable<Json>
+          request_type: Database["public"]["Enums"]["family_request_type"]
+        }
+        ComputedFields: never
+        Insert: {
+          child_id: string
+          contact_detail?: string | null
+          contact_method?: Database["public"]["Enums"]["contact_method"] | null
+          created_at?: string
+          date: string
+          id?: string
+          message: string
+          parent_id?: string
+          payload?: NonNullable<Json>
+          request_type: Database["public"]["Enums"]["family_request_type"]
+        }
+        Update: {
+          child_id?: string
+          contact_detail?: string | null
+          contact_method?: Database["public"]["Enums"]["contact_method"] | null
+          created_at?: string
+          date?: string
+          id?: string
+          message?: string
+          parent_id?: string
+          payload?: NonNullable<Json>
+          request_type?: Database["public"]["Enums"]["family_request_type"]
+        }
+        Relationships: [
+          {
+            foreignKeyName: "family_requests_child_id_fkey"
+            columns: ["child_id"]
+            isOneToOne: false
+            referencedRelation: "children"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "family_requests_parent_id_fkey"
+            columns: ["parent_id"]
+            isOneToOne: false
+            referencedRelation: "users"
             referencedColumns: ["id"]
           },
         ]
@@ -412,6 +514,7 @@ export type Database = {
           reviewed: boolean | null
           send_notification: boolean | null
         }
+        ComputedFields: never
         Insert: {
           category?: string | null
           child_id?: string | null
@@ -456,6 +559,13 @@ export type Database = {
             foreignKeyName: "incidents_monitor_id_fkey"
             columns: ["monitor_id"]
             isOneToOne: false
+            referencedRelation: "meal_history"
+            referencedColumns: ["monitor_id"]
+          },
+          {
+            foreignKeyName: "incidents_monitor_id_fkey"
+            columns: ["monitor_id"]
+            isOneToOne: false
             referencedRelation: "monitors"
             referencedColumns: ["id"]
           },
@@ -475,6 +585,7 @@ export type Database = {
           second_course: Database["public"]["Enums"]["meal_status"]
           status: Database["public"]["Enums"]["meal_status"]
         }
+        ComputedFields: never
         Insert: {
           child_id: string
           dessert?: Database["public"]["Enums"]["meal_status"]
@@ -534,6 +645,7 @@ export type Database = {
           school_id: string
           sort_order: number
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           created_at?: string
@@ -570,6 +682,7 @@ export type Database = {
           side: string | null
           type: string
         }
+        ComputedFields: never
         Insert: {
           dessert?: string | null
           first_course: string
@@ -596,6 +709,7 @@ export type Database = {
           menu_id: string
           school_id: string
         }
+        ComputedFields: never
         Insert: {
           date?: string
           menu_id: string
@@ -633,6 +747,7 @@ export type Database = {
           school_id: string
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           code: number
           created_at?: string | null
@@ -673,6 +788,7 @@ export type Database = {
           monitor_id: string
           school_id: string
         }
+        ComputedFields: never
         Insert: {
           monitor_id: string
           school_id: string
@@ -682,6 +798,13 @@ export type Database = {
           school_id?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "monitors_schools_monitor_id_fkey"
+            columns: ["monitor_id"]
+            isOneToOne: false
+            referencedRelation: "meal_history"
+            referencedColumns: ["monitor_id"]
+          },
           {
             foreignKeyName: "monitors_schools_monitor_id_fkey"
             columns: ["monitor_id"]
@@ -703,6 +826,7 @@ export type Database = {
           child_id: string
           parent_id: string
         }
+        ComputedFields: never
         Insert: {
           child_id: string
           parent_id: string
@@ -728,27 +852,13 @@ export type Database = {
           },
         ]
       }
-      schools: {
-        Row: {
-          id: string
-          name: string
-        }
-        Insert: {
-          id?: string
-          name: string
-        }
-        Update: {
-          id?: string
-          name?: string
-        }
-        Relationships: []
-      }
       school_capabilities: {
         Row: {
           capability: string
           enabled: boolean
           school_id: string
         }
+        ComputedFields: never
         Insert: {
           capability: string
           enabled: boolean
@@ -785,6 +895,7 @@ export type Database = {
           status: string
           title: string
         }
+        ComputedFields: never
         Insert: {
           body?: string | null
           created_at?: string
@@ -811,6 +922,53 @@ export type Database = {
           },
         ]
       }
+      school_supervisor_assignments: {
+        Row: {
+          school_id: string
+          supervisor_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          school_id: string
+          supervisor_id: string
+        }
+        Update: {
+          school_id?: string
+          supervisor_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "school_supervisor_assignments_school_id_fkey"
+            columns: ["school_id"]
+            isOneToOne: false
+            referencedRelation: "schools"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "school_supervisor_assignments_supervisor_id_fkey"
+            columns: ["supervisor_id"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      schools: {
+        Row: {
+          id: string
+          name: string
+        }
+        ComputedFields: never
+        Insert: {
+          id?: string
+          name: string
+        }
+        Update: {
+          id?: string
+          name?: string
+        }
+        Relationships: []
+      }
       users: {
         Row: {
           active: boolean
@@ -818,15 +976,14 @@ export type Database = {
           full_name: string | null
           id: string
           role: Database["public"]["Enums"]["user_role"]
-          school_id: string
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           created_at?: string | null
           full_name?: string | null
           id?: string
           role: Database["public"]["Enums"]["user_role"]
-          school_id: string
         }
         Update: {
           active?: boolean
@@ -834,21 +991,57 @@ export type Database = {
           full_name?: string | null
           id?: string
           role?: Database["public"]["Enums"]["user_role"]
-          school_id?: string
         }
+        Relationships: []
+      }
+    }
+    Views: {
+      meal_history: {
+        Row: {
+          child_first_name: string | null
+          child_id: string | null
+          child_last_name: string | null
+          class_id: string | null
+          class_name: string | null
+          dessert: Database["public"]["Enums"]["meal_status"] | null
+          first_course: Database["public"]["Enums"]["meal_status"] | null
+          id: string | null
+          meal_date: string | null
+          meal_type: string | null
+          monitor_first_name: string | null
+          monitor_id: string | null
+          monitor_last_name: string | null
+          rating: Database["public"]["Enums"]["meal_status"] | null
+          recorded_at: string | null
+          school_id: string | null
+          second_course: Database["public"]["Enums"]["meal_status"] | null
+          worker_id: string | null
+        }
+        ComputedFields: never
         Relationships: [
           {
-            foreignKeyName: "users_school_id_fkey"
+            foreignKeyName: "classes_school_id_fkey"
             columns: ["school_id"]
             isOneToOne: false
             referencedRelation: "schools"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "meal_records_child_id_fkey"
+            columns: ["child_id"]
+            isOneToOne: false
+            referencedRelation: "children"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "meal_records_recorded_by_fkey"
+            columns: ["worker_id"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
         ]
       }
-    }
-    Views: {
-      [_ in never]: never
     }
     Functions: {
       claim_device: {
@@ -864,14 +1057,68 @@ export type Database = {
         }
         Returns: Json
       }
-      current_school_id: { Args: never; Returns: string }
-      current_user_active: { Args: never; Returns: boolean }
-      current_user_id: { Args: never; Returns: string }
-      current_user_role: { Args: never; Returns: string }
+      current_user_active: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
+      current_user_can_access_child: {
+        Args: { p_child_id: string }
+        Returns: boolean
+      }
+      current_user_can_access_class: {
+        Args: { p_class_id: string }
+        Returns: boolean
+      }
+      current_user_can_manage_child_lunch_days: {
+        Args: { p_school_id: string }
+        Returns: boolean
+      }
+      current_user_can_manage_daily_attendance: {
+        Args: { p_school_id: string }
+        Returns: boolean
+      }
+      current_user_can_manage_school_capabilities: {
+        Args: { p_school_id: string }
+        Returns: boolean
+      }
+      current_user_id: { Args: Record<PropertyKey, never>; Returns: string }
+      current_user_role: { Args: Record<PropertyKey, never>; Returns: string }
       custom_access_token_hook: { Args: { event: Json }; Returns: Json }
+      generate_device_config_code: {
+        Args: { p_device_id: string }
+        Returns: string
+      }
+      get_capability_settings: {
+        Args: { p_school_id: string }
+        Returns: {
+          capability: string
+          class_id: string
+          enabled: boolean
+          override_value: boolean
+          school_value: boolean
+          source: string
+        }[]
+      }
+      get_device_claims: { Args: { p_device_id: string }; Returns: Json }
       get_device_monitors: {
         Args: { p_device_identifier: string }
         Returns: Json
+      }
+      get_effective_capabilities: {
+        Args: { p_child_id?: string; p_class_id?: string }
+        Returns: {
+          capability: string
+          enabled: boolean
+        }[]
+      }
+      get_school_supervisor_assignments: {
+        Args: { p_school_id: string }
+        Returns: {
+          active: boolean
+          assigned: boolean
+          full_name: string
+          supervisor_id: string
+        }[]
       }
       record_meal_incident: {
         Args: {
@@ -904,10 +1151,49 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      reset_class_capability: {
+        Args: { p_capability: string; p_class_id: string }
+        Returns: undefined
+      }
+      save_menu_with_schools: {
+        Args: {
+          p_date: string
+          p_menu: Json
+          p_menu_id: string
+          p_school_ids: string[]
+        }
+        Returns: string
+      }
+      save_special_menus: {
+        Args: { p_date: string; p_menus: Json; p_school_ids: string[] }
+        Returns: string[]
+      }
+      set_class_capability: {
+        Args: { p_capability: string; p_class_id: string; p_enabled: boolean }
+        Returns: undefined
+      }
+      set_school_capability: {
+        Args: { p_capability: string; p_enabled: boolean; p_school_id: string }
+        Returns: undefined
+      }
+      set_school_supervisor_assignment: {
+        Args: {
+          p_assigned: boolean
+          p_school_id: string
+          p_supervisor_id: string
+        }
+        Returns: undefined
+      }
     }
     Enums: {
+      contact_method: "email" | "telefono" | "otro"
+      family_request_type:
+        | "special_menu"
+        | "dieta"
+        | "fuera_de_hora"
+        | "ausencia"
       meal_status: "todo" | "casi_todo" | "casi_nada" | "nada"
-      user_role: "admin" | "monitor" | "padre"
+      user_role: "admin" | "monitor" | "parent"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -1038,9 +1324,15 @@ export const Constants = {
   },
   public: {
     Enums: {
+      contact_method: ["email", "telefono", "otro"],
+      family_request_type: [
+        "special_menu",
+        "dieta",
+        "fuera_de_hora",
+        "ausencia",
+      ],
       meal_status: ["todo", "casi_todo", "casi_nada", "nada"],
-      user_role: ["admin", "monitor", "padre"],
+      user_role: ["admin", "monitor", "parent"],
     },
   },
 } as const
-
